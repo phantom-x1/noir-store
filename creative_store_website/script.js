@@ -3,6 +3,17 @@
   Edit product names, categories, descriptions, images, units, size options and prices here.
   Each product can use either g or ml. Prices are sample values.
 */
+const cors = require("cors");
+
+app.use(cors({
+  origin: [
+    "https://weedstorex.netlify.app",
+    "http://127.0.0.1:5501",
+    "http://localhost:5501"
+  ]
+}));
+
+const API_BASE_URL = "https://YOUR-BACKEND-URL";
 const STORE_CONFIG = {
   currency: "$",
   giftCardEmail: "bmsuite1516@gmail.com",
@@ -413,12 +424,22 @@ $("#orderForm").addEventListener("submit", async event => {
   submitButton.textContent = "SENDING ORDER…";
 
   try {
-    const response = await fetch("/api/orders", {
-      method: "POST",
-      body: formData
-    });
+const response = await fetch(`${API_BASE_URL}/api/orders`, {
+  method: "POST",
+  body: formData
+});
 
-    const result = await response.json();
+const responseText = await response.text();
+
+let result;
+
+try {
+  result = JSON.parse(responseText);
+} catch {
+  throw new Error(
+    `Backend returned an invalid response. Status: ${response.status}`
+  );
+}
 
     if (!response.ok) {
       throw new Error(
